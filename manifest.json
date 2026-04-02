@@ -1,0 +1,20 @@
+{
+  "name": "DreamCoins",
+  "short_name": "DreamCoins",
+  "description": "A fun savings tracker app for children by DreamDo Africa",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffbf2",
+  "theme_color": "#f5a623",
+  "orientation": "portrait-primary",
+  "categories": ["education", "finance", "kids"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

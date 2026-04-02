@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#f5a623">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="DreamCoins">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" href="icon.svg">
+  <title>DreamCoins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;background:#e8dcc8}
+body{font-family:"Nunito",sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:430px;height:100vh;height:100dvh;background:#fffbf2;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;flex:1;overflow-y:auto;padding-bottom:76px;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex;animation:slideUp .22s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.onboard-hero{background:#f5a623;padding:56px 24px 32px;text-align:center}
+.onboard-coin{font-size:64px;display:block;margin-bottom:16px;animation:coinBounce 1.8s ease-in-out infinite}
+@keyframes coinBounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(10deg)}}
+.onboard-hero h1{font-size:34px;font-weight:900;color:#412402;line-height:1.1;margin-bottom:10px}
+.text-white{color:#fff}
+.onboard-hero p{font-size:14px;font-weight:600;color:#633806}
+.onboard-form{padding:24px 20px 8px}
+.onboard-form label{display:block;font-size:13px;font-weight:800;color:#412402;margin-bottom:8px;margin-top:20px}
+.onboard-form input{width:100%;padding:14px 16px;border:2px solid #f5d08a;border-radius:14px;font-family:"Nunito",sans-serif;font-size:16px;font-weight:700;color:#412402;background:#fff8ee;outline:none;transition:border-color .2s}
+.onboard-form input:focus{border-color:#f5a623}
+.onboard-form input.error{border-color:#e24b4a}
+.dream-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.dream-option{background:#fff;border:2px solid #f0e0c0;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+.dream-option.selected{border-color:#f5a623;background:#fff8ee}
+.dream-option-emoji{font-size:26px}
+.dream-option-name{font-size:11px;font-weight:800;color:#412402;text-align:center}
+.dream-option-cost{font-size:10px;font-weight:600;color:#888}
+.btn-primary{width:100%;margin-top:24px;padding:16px;background:#f5a623;color:#412402;border:none;border-radius:16px;font-family:"Nunito",sans-serif;font-size:16px;font-weight:900;cursor:pointer;transition:transform .1s}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary.purple-btn{background:#534ab7;color:#eeedfe}
+.btn-primary.purple-btn:active{background:#3c3489}
+.home-header{background:#f5a623;padding:52px 20px 20px;display:flex;align-items:flex-start;justify-content:space-between;flex-shrink:0}
+.greeting{font-size:13px;font-weight:600;color:#633806;margin-bottom:3px}
+.home-header h2{font-size:22px;font-weight:900;color:#412402}
+.icon-btn{background:rgba(255,255,255,.35);border:none;width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.jar-section{padding:24px 20px 8px;display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.jar-container{width:100px;height:130px;position:relative;margin-bottom:14px}
+.jar-lid{position:absolute;top:0;left:10px;right:10px;height:18px;background:#e09010;border-radius:6px 6px 3px 3px;z-index:2}
+.jar-body{position:absolute;top:14px;left:6px;right:6px;bottom:0;border:3px solid #e0a830;border-radius:8px 8px 18px 18px;overflow:hidden;background:#fffbf2}
+.jar-fill{position:absolute;bottom:0;left:0;right:0;background:#f5a623;transition:height .9s cubic-bezier(.34,1.4,.64,1);height:0%}
+.jar-shine{position:absolute;top:6px;left:7px;width:7px;bottom:10px;background:rgba(255,255,255,.4);border-radius:4px;z-index:1}
+.coins-display{display:flex;flex-direction:column;align-items:center;gap:3px}
+.coins-number{font-size:44px;font-weight:900;color:#412402;line-height:1}
+.coins-display small{font-size:12px;font-weight:600;color:#aaa}
+.progress-wrap{padding:4px 20px 12px;flex-shrink:0}
+.progress-header{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#633806;margin-bottom:7px}
+.progress-track{height:12px;background:#f5e6c8;border-radius:8px;overflow:hidden}
+.progress-bar{height:100%;background:#f5a623;border-radius:8px;transition:width .9s cubic-bezier(.34,1.4,.64,1);width:0%}
+.dream-card{margin:0 16px 16px;background:#fff3dc;border:1.5px solid #f5d08a;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.dream-card-icon{width:48px;height:48px;background:#f5a623;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.dream-card-info{flex:1;min-width:0}
+.dream-card-info p{font-size:14px;font-weight:800;color:#412402;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dream-card-info small{font-size:12px;font-weight:600;color:#854f0b}
+.change-btn{background:none;border:1.5px solid #e0a830;border-radius:10px;padding:6px 12px;font-family:"Nunito",sans-serif;font-size:12px;font-weight:700;color:#854f0b;cursor:pointer;flex-shrink:0}
+.section-header{display:flex;justify-content:space-between;align-items:center;padding:0 16px 8px;flex-shrink:0}
+.section-header h3{font-size:14px;font-weight:800;color:#412402}
+.link-btn{background:none;border:none;font-family:"Nunito",sans-serif;font-size:12px;font-weight:700;color:#f5a623;cursor:pointer}
+.missions-list,.missions-full-list{padding:0 16px}
+.mission-item{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f0e0c0;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.mission-emoji{font-size:20px;width:28px;text-align:center;flex-shrink:0}
+.mission-info{flex:1;min-width:0}
+.mission-name{font-size:13px;font-weight:800;color:#1a1a2e;margin-bottom:2px}
+.mission-desc{font-size:11px;font-weight:600;color:#aaa}
+.mission-badge{background:#fff3dc;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:800;color:#854f0b;flex-shrink:0}
+.mission-btn{background:#0f6e56;color:#e1f5ee;border:none;border-radius:10px;padding:8px 14px;font-family:"Nunito",sans-serif;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;min-width:58px;text-align:center;transition:transform .1s}
+.mission-btn:active{transform:scale(.94)}
+.mission-btn.done{background:#f5a623;color:#412402;cursor:default}
+.mission-check{width:28px;height:28px;border-radius:50%;border:2px solid #e0c080;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:14px;font-weight:900;color:#412402;transition:background .2s,border-color .2s}
+.mission-check.done{background:#f5a623;border-color:#f5a623}
+.page-header{padding:52px 16px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.teal-header{background:#0f6e56}
+.purple-header{background:#534ab7}
+.header-text{flex:1}
+.page-header h2{font-size:20px;font-weight:900;color:#fff;margin-bottom:2px}
+.page-header p{font-size:12px;font-weight:600;color:rgba(255,255,255,.65)}
+.back-btn{background:rgba(255,255,255,.2);border:none;width:38px;height:38px;border-radius:12px;color:#fff;font-size:18px;font-weight:700;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:"Nunito",sans-serif}
+.coins-pill{background:rgba(255,255,255,.2);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.daily-note{margin:12px 16px 4px;background:#e1f5ee;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:700;color:#0f6e56;flex-shrink:0}
+.dream-select-wrap{padding:16px}
+.dream-grid-full{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:4px}
+.dream-option-full{background:#fff;border:2px solid #e0d8f0;border-radius:16px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:border-color .15s;user-select:none}
+.dream-option-full.selected{border-color:#534ab7;background:#eeedfe}
+.dream-option-full .dream-option-emoji{font-size:36px}
+.dream-option-full .dream-option-name{font-size:14px;font-weight:800;color:#1a1a2e}
+.dream-option-full .dream-option-cost{font-size:12px;font-weight:600;color:#534ab7}
+.celebrate-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;align-items:center;justify-content:center;padding:24px}
+.celebrate-overlay.show{display:flex}
+.celebrate-box{background:#fffbf2;border-radius:24px;padding:32px 24px;text-align:center;max-width:320px;width:100%;animation:popIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.celebrate-emoji{font-size:64px;display:block;margin-bottom:12px;animation:spin .6s ease}
+@keyframes spin{from{transform:scale(0) rotate(-180deg)}to{transform:scale(1) rotate(0)}}
+.celebrate-box h2{font-size:28px;font-weight:900;color:#412402;margin-bottom:8px}
+.celebrate-box p{font-size:14px;font-weight:600;color:#633806;margin-bottom:20px;line-height:1.5}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid #f0e0c0;display:flex;padding:8px 0;padding-bottom:max(10px,env(safe-area-inset-bottom));z-index:50}
+.bottom-nav.hidden{display:none}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;font-family:"Nunito",sans-serif;padding:4px 0}
+.nav-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.nav-item.active .nav-icon{background:#fff3dc}
+.nav-label{font-size:10px;font-weight:700;color:#bbb}
+.nav-item.active .nav-label{color:#854f0b}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(10px);background:#0f6e56;color:#e1f5ee;font-family:"Nunito",sans-serif;font-size:13px;font-weight:700;padding:10px 22px;border-radius:24px;z-index:200;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes coinPop{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-40px) scale(1.4);opacity:0}}
+.coin-pop{position:fixed;font-size:22px;pointer-events:none;z-index:300;animation:coinPop .6s ease forwards}
+.share-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:13px;background:#1b3a6b;color:#fff;border:none;border-radius:14px;font-family:"Nunito",sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:transform .1s,background .15s}
+.share-btn:active{transform:scale(.97);background:#132b50}
+.share-banner{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1b3a6b;color:#fff;font-family:"Nunito",sans-serif;font-size:13px;font-weight:700;padding:10px 22px;border-radius:24px;z-index:201;opacity:0;transition:opacity .25s;white-space:nowrap;pointer-events:none}
+.share-banner.show{opacity:1}
+.logout-btn{width:100%;margin-top:10px;padding:14px;background:none;color:#e24b4a;border:1.5px solid #e24b4a;border-radius:14px;font-family:"Nunito",sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:background .15s}
+.logout-btn:active{background:#fff0f0}
+.switch-hero{background:#534ab7;padding:56px 24px 28px;text-align:center;flex-shrink:0}
+.switch-wave{font-size:52px;display:block;margin-bottom:12px}
+.switch-hero h1{font-size:26px;font-weight:900;color:#eeedfe;margin-bottom:6px}
+.switch-hero p{font-size:13px;font-weight:600;color:#afa9ec}
+.switch-list{padding:16px 16px 4px}
+.user-card{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #e0d8f0;border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.user-card:active{background:#eeedfe;border-color:#534ab7}
+.user-avatar{width:46px;height:46px;border-radius:14px;background:#534ab7;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#eeedfe;flex-shrink:0;text-transform:uppercase}
+.user-info{flex:1;min-width:0}
+.user-info p{font-size:14px;font-weight:800;color:#1a1a2e;margin-bottom:2px}
+.user-info small{font-size:12px;font-weight:600;color:#888}
+.user-arrow{font-size:20px;color:#534ab7;font-weight:700;flex-shrink:0}
+.user-delete{background:none;border:none;font-size:18px;cursor:pointer;padding:4px 6px;color:#ccc;flex-shrink:0}
+.switch-new{padding:4px 16px 20px}
+.confirm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:24px}
+.confirm-overlay.show{display:flex}
+.confirm-box{background:#fffbf2;border-radius:20px;padding:28px 24px;text-align:center;max-width:300px;width:100%;animation:popIn .25s cubic-bezier(.34,1.56,.64,1)}
+.confirm-box h3{font-size:20px;font-weight:900;color:#412402;margin-bottom:8px}
+.confirm-box p{font-size:13px;font-weight:600;color:#666;margin-bottom:20px;line-height:1.6}
+.confirm-btns{display:flex;gap:10px}
+.confirm-cancel{flex:1;padding:12px;background:none;border:1.5px solid #e0a830;border-radius:12px;font-family:"Nunito",sans-serif;font-size:14px;font-weight:700;color:#854f0b;cursor:pointer}
+.confirm-ok{flex:1;padding:12px;background:#e24b4a;border:none;border-radius:12px;font-family:"Nunito",sans-serif;font-size:14px;font-weight:700;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screen-onboard" class="screen">
+    <div class="onboard-hero">
+      <span class="onboard-coin">🪙</span>
+      <h1>Welcome to<br><span class="text-white">DreamCoins!</span></h1>
+      <p>Save coins, reach your dream</p>
+    </div>
+    <div class="onboard-form">
+      <label for="input-name">What's your name?</label>
+      <input type="text" id="input-name" placeholder="e.g. Kalisa" maxlength="20" autocomplete="off">
+      <label>What's your dream?</label>
+      <div class="dream-grid" id="onboard-dream-grid"></div>
+      <button class="btn-primary" onclick="startApp()">Let's go! 🚀</button>
+    </div>
+  </div>
+
+  <div id="screen-home" class="screen">
+    <div class="home-header">
+      <div>
+        <p class="greeting" id="home-greeting">Hi there! 👋</p>
+        <h2>My DreamCoins</h2>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="icon-btn" onclick="shareApp()" title="Share app">🔗</button>
+        <button class="icon-btn" onclick="showScreen('switch')" title="Switch user">👥</button>
+        <button class="icon-btn" onclick="showScreen('dream')" title="Settings">⚙️</button>
+      </div>
+    </div>
+    <div class="jar-section">
+      <div class="jar-container">
+        <div class="jar-lid"></div>
+        <div class="jar-body">
+          <div class="jar-fill" id="jar-fill"></div>
+          <div class="jar-shine"></div>
+        </div>
+      </div>
+      <div class="coins-display">
+        <span class="coins-number" id="home-coins">0</span>
+        <small>Dream Coins</small>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span id="progress-label">Progress</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+    </div>
+    <div class="dream-card">
+      <div class="dream-card-icon" id="home-dream-icon">🚲</div>
+      <div class="dream-card-info">
+        <p id="home-dream-name">My Dream</p>
+        <small id="home-dream-sub">0 / 500 coins</small>
+      </div>
+      <button class="change-btn" onclick="showScreen('dream')">Change</button>
+    </div>
+    <div class="section-header">
+      <h3>Today's Missions</h3>
+      <button class="link-btn" onclick="showScreen('earn')">See all →</button>
+    </div>
+    <div class="missions-list" id="home-missions"></div>
+  </div>
+
+  <div id="screen-earn" class="screen">
+    <div class="page-header teal-header">
+      <button class="back-btn" onclick="showScreen('home')">←</button>
+      <div class="header-text"><h2>Earn Coins</h2><p>Complete missions to fill your jar</p></div>
+      <div class="coins-pill"><span id="earn-coins-count">0</span> coins</div>
+    </div>
+    <div class="daily-note">🌅 Missions reset every day — come back tomorrow!</div>
+    <div class="missions-full-list" id="earn-missions"></div>
+  </div>
+
+  <div id="screen-dream" class="screen">
+    <div class="page-header purple-header">
+      <button class="back-btn" onclick="showScreen('home')">←</button>
+      <div class="header-text"><h2>My Dream</h2><p>What are you saving for?</p></div>
+    </div>
+    <div class="dream-select-wrap">
+      <div class="dream-grid-full" id="dream-grid-full"></div>
+      <button class="btn-primary purple-btn" onclick="confirmDream()">Save my dream ✨</button>
+      <button class="share-btn" onclick="shareApp()">🔗 Share DreamCoins with a friend</button>
+      <button class="logout-btn" onclick="logout()">Switch user 👥</button>
+    </div>
+  </div>
+
+  <!-- SWITCH USER SCREEN -->
+  <div id="screen-switch" class="screen">
+    <div class="switch-hero">
+      <span class="switch-wave">👋</span>
+      <h1>Who's playing?</h1>
+      <p>Pick your name to continue</p>
+    </div>
+    <div class="switch-list" id="switch-list"></div>
+    <div class="switch-new">
+      <button class="share-btn" onclick="shareApp()">🔗 Share DreamCoins with a friend</button>
+      <button class="btn-primary" style="margin-top:10px" onclick="startNewUser()">+ New child</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav hidden" id="bottom-nav">
+    <button class="nav-item" id="nav-home" onclick="showScreen('home')">
+      <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" id="nav-earn" onclick="showScreen('earn')">
+      <span class="nav-icon">⭐</span><span class="nav-label">Earn</span>
+    </button>
+    <button class="nav-item" id="nav-dream" onclick="showScreen('dream')">
+      <span class="nav-icon">💛</span><span class="nav-label">Dream</span>
+    </button>
+  </nav>
+
+  <div class="celebrate-overlay" id="celebrate-overlay">
+    <div class="celebrate-box">
+      <span class="celebrate-emoji">🎉</span>
+      <h2>You did it!</h2>
+      <p id="celebrate-msg">You reached your dream!</p>
+      <button class="btn-primary" onclick="setNewDream()">Set a new dream</button>
+    </div>
+  </div>
+  <div class="toast" id="dc-toast"></div>
+  <div class="share-banner" id="share-banner">Link copied! 🔗</div>
+
+  <!-- CONFIRM DELETE USER -->
+  <div class="confirm-overlay" id="confirm-overlay">
+    <div class="confirm-box">
+      <h3>Remove this child?</h3>
+      <p id="confirm-msg">This will delete all their coins and progress. This cannot be undone.</p>
+      <div class="confirm-btns">
+        <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
+        <button class="confirm-ok" id="confirm-ok-btn">Remove</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const MISSIONS=[
+  {id:"m1",emoji:"♻️",name:"Sort recyclables",desc:"Help protect the environment",coins:10},
+  {id:"m2",emoji:"📖",name:"Read for 15 min",desc:"Build your knowledge",coins:15},
+  {id:"m3",emoji:"🧹",name:"Clean your room",desc:"Be responsible at home",coins:20},
+  {id:"m4",emoji:"💧",name:"Save water today",desc:"Remember to turn off the tap",coins:10},
+  {id:"m5",emoji:"🌱",name:"Plant something",desc:"Grow a seed or help a plant",coins:25},
+  {id:"m6",emoji:"🍽️",name:"Help with dishes",desc:"Assist the family after meals",coins:10},
+  {id:"m7",emoji:"✏️",name:"Do homework first",desc:"Prioritize school work",coins:20},
+  {id:"m8",emoji:"🚶",name:"Walk, don't ride",desc:"Stay active and save energy",coins:15}
+];
+const DREAMS=[
+  {id:"d1",emoji:"🚲",name:"Bicycle",goal:500},
+  {id:"d2",emoji:"💻",name:"Laptop",goal:1000},
+  {id:"d3",emoji:"📚",name:"Books",goal:200},
+  {id:"d4",emoji:"⚽",name:"Football",goal:150},
+  {id:"d5",emoji:"🎒",name:"School Bag",goal:300},
+  {id:"d6",emoji:"📱",name:"Tablet",goal:800}
+];
+let state={onboarded:false,name:"",dreamId:"d1",coins:0,completedMissions:[],lastMissionDate:""};
+let selectedDreamId="d1",toastTimer=null,celebrationShown=false;
+function loadState(){try{const s=localStorage.getItem("dc_state");if(s)state=Object.assign({},state,JSON.parse(s))}catch(e){}}
+function getUsers(){try{return JSON.parse(localStorage.getItem("dc_users")||"[]")}catch(e){return[]}}
+function saveUsers(list){try{localStorage.setItem("dc_users",JSON.stringify(list))}catch(e){}}
+function loadState(){try{const s=localStorage.getItem("dc_state_"+state.name);if(s)state=Object.assign({},state,JSON.parse(s))}catch(e){}}
+function saveState(){
+  try{
+    localStorage.setItem("dc_state_"+state.name,JSON.stringify(state));
+    const users=getUsers();if(!users.includes(state.name)){users.push(state.name);saveUsers(users);}
+  }catch(e){}
+}
+function init(){
+  const users=getUsers();
+  if(users.length>0){showScreen("switch");}
+  else{renderOnboarding();showScreen("onboard");}
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+function showScreen(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const t=document.getElementById("screen-"+name);if(t)t.classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  const nb=document.getElementById("nav-"+name);if(nb)nb.classList.add("active");
+  if(name==="home")renderHome();
+  if(name==="earn")renderEarn();
+  if(name==="dream")renderDreamScreen();
+  if(name==="switch")renderSwitchScreen();
+}
+function renderSwitchScreen(){
+  const users=getUsers();
+  const list=document.getElementById("switch-list");
+  if(!list)return;
+  if(users.length===0){list.innerHTML="<p style='text-align:center;color:#aaa;font-size:13px;font-weight:600;padding:20px 0'>No saved children yet.</p>";return;}
+  list.innerHTML=users.map(name=>{
+    let saved={coins:0,dreamId:"d1"};
+    try{const s=localStorage.getItem("dc_state_"+name);if(s)saved=JSON.parse(s);}catch(e){}
+    const dream=DREAMS.find(d=>d.id===saved.dreamId)||DREAMS[0];
+    const pct=Math.min(Math.round(((saved.coins||0)/dream.goal)*100),100);
+    return `<div class="user-card" onclick="switchToUser('${name}')">
+      <div class="user-avatar">${name.charAt(0)}</div>
+      <div class="user-info"><p>${name}</p><small>${dream.emoji} ${saved.coins||0} / ${dream.goal} coins &nbsp;·&nbsp; ${pct}%</small></div>
+      <span class="user-arrow">→</span>
+      <button class="user-delete" onclick="event.stopPropagation();confirmDelete('${name}')">🗑</button>
+    </div>`;
+  }).join("");
+}
+function switchToUser(name){
+  state={onboarded:false,name:"",dreamId:"d1",coins:0,completedMissions:[],lastMissionDate:""};
+  state.name=name;loadState();
+  const today=new Date().toISOString().split("T")[0];
+  if(state.lastMissionDate!==today){state.completedMissions=[];state.lastMissionDate=today;saveState();}
+  state.onboarded=true;celebrationShown=false;
+  document.getElementById("bottom-nav").classList.remove("hidden");
+  showScreen("home");
+}
+function startNewUser(){
+  renderOnboarding();
+  document.getElementById("bottom-nav").classList.add("hidden");
+  showScreen("onboard");
+}
+function logout(){
+  saveState();
+  document.getElementById("bottom-nav").classList.add("hidden");
+  showScreen("switch");
+}
+function confirmDelete(name){
+  document.getElementById("confirm-msg").textContent="This will remove "+name+"'s progress from this device. This cannot be undone.";
+  document.getElementById("confirm-ok-btn").onclick=()=>deleteUser(name);
+  document.getElementById("confirm-overlay").classList.add("show");
+}
+function closeConfirm(){document.getElementById("confirm-overlay").classList.remove("show");}
+function deleteUser(name){
+  closeConfirm();
+  try{localStorage.removeItem("dc_state_"+name);}catch(e){}
+  const users=getUsers().filter(u=>u!==name);saveUsers(users);
+  renderSwitchScreen();showToast(name+" removed.");
+}
+let shareBannerTimer=null;
+function shareApp(){
+  const url=window.location.href.split("?")[0];
+  const msg="Hey! Check out DreamCoins — a fun app for kids to save coins and reach their dreams 🪙 "+url;
+  if(navigator.share){
+    navigator.share({title:"DreamCoins 🪙",text:"A fun savings app for children — pick a dream, earn coins, reach your goal!",url}).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(url).then(()=>{
+      const b=document.getElementById("share-banner");
+      b.classList.add("show");
+      clearTimeout(shareBannerTimer);
+      shareBannerTimer=setTimeout(()=>b.classList.remove("show"),2600);
+    }).catch(()=>{
+      prompt("Copy this link and share it:",url);
+    });
+  }
+}
+function renderOnboarding(){
+  selectedDreamId="d1";
+  document.getElementById("onboard-dream-grid").innerHTML=DREAMS.map(d=>
+    `<div class="dream-option ${d.id==="d1"?"selected":""}" onclick="selectOnboardDream('${d.id}',this)">
+      <span class="dream-option-emoji">${d.emoji}</span>
+      <span class="dream-option-name">${d.name}</span>
+      <span class="dream-option-cost">${d.goal} coins</span>
+    </div>`).join("");
+}
+function selectOnboardDream(id,el){
+  document.querySelectorAll("#onboard-dream-grid .dream-option").forEach(d=>d.classList.remove("selected"));
+  el.classList.add("selected");selectedDreamId=id;
+}
+function startApp(){
+  const input=document.getElementById("input-name");
+  const name=input.value.trim();
+  if(!name){input.classList.add("error");input.focus();setTimeout(()=>input.classList.remove("error"),1500);return;}
+  state={onboarded:true,name,dreamId:selectedDreamId,coins:0,completedMissions:[],lastMissionDate:new Date().toISOString().split("T")[0]};
+  celebrationShown=false;
+  saveState();
+  document.getElementById("bottom-nav").classList.remove("hidden");
+  showScreen("home");
+}
+function getDream(){return DREAMS.find(d=>d.id===state.dreamId)||DREAMS[0];}
+function calcPct(){const d=getDream();return Math.min(Math.round((state.coins/d.goal)*100),100);}
+function renderHome(){
+  const dream=getDream(),pct=calcPct();
+  const hour=new Date().getHours();
+  const greet=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
+  document.getElementById("home-greeting").textContent=greet+", "+state.name+"! 👋";
+  document.getElementById("home-coins").textContent=state.coins;
+  document.getElementById("progress-label").textContent="Progress to "+dream.name.toLowerCase();
+  document.getElementById("progress-pct").textContent=pct+"%";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.getElementById("jar-fill").style.height=pct+"%";
+    document.getElementById("progress-bar").style.width=pct+"%";
+  }));
+  document.getElementById("home-dream-icon").textContent=dream.emoji;
+  document.getElementById("home-dream-name").textContent="My Dream: "+dream.name;
+  const rem=Math.max(dream.goal-state.coins,0);
+  document.getElementById("home-dream-sub").textContent=rem===0?"Goal reached! 🎉":state.coins+" / "+dream.goal+" coins — "+rem+" to go!";
+  document.getElementById("home-missions").innerHTML=MISSIONS.slice(0,3).map(m=>{
+    const done=state.completedMissions.includes(m.id);
+    return `<div class="mission-item">
+      <span class="mission-emoji">${m.emoji}</span>
+      <div class="mission-info"><div class="mission-name">${m.name}</div></div>
+      <span class="mission-badge">+${m.coins}</span>
+      <div class="mission-check ${done?"done":""}" onclick="${done?"":"checkMission('"+m.id+"',"+m.coins+",this)"}">
+        ${done?"✓":""}
+      </div>
+    </div>`;
+  }).join("");
+  if(pct>=100&&!celebrationShown){celebrationShown=true;setTimeout(showCelebration,700);}
+}
+function renderEarn(){
+  document.getElementById("earn-coins-count").textContent=state.coins;
+  document.getElementById("earn-missions").innerHTML=MISSIONS.map(m=>{
+    const done=state.completedMissions.includes(m.id);
+    return `<div class="mission-item">
+      <span class="mission-emoji">${m.emoji}</span>
+      <div class="mission-info"><div class="mission-name">${m.name}</div><div class="mission-desc">${m.desc}</div></div>
+      <button class="mission-btn ${done?"done":""}" onclick="${done?"":"earnMission('"+m.id+"',"+m.coins+",this)"}">
+        ${done?"✓ Done":"+"+m.coins}
+      </button>
+    </div>`;
+  }).join("");
+}
+function earnMission(id,coins,btn){
+  if(state.completedMissions.includes(id))return;
+  state.completedMissions.push(id);state.coins+=coins;saveState();
+  btn.classList.add("done");btn.textContent="✓ Done";btn.onclick=null;
+  document.getElementById("earn-coins-count").textContent=state.coins;
+  popCoin(btn);showToast("+"+coins+" coins earned! 🪙");
+}
+function renderDreamScreen(){
+  selectedDreamId=state.dreamId;
+  document.getElementById("dream-grid-full").innerHTML=DREAMS.map(d=>
+    `<div class="dream-option-full ${d.id===state.dreamId?"selected":""}" onclick="selectFullDream('${d.id}',this)">
+      <span class="dream-option-emoji">${d.emoji}</span>
+      <span class="dream-option-name">${d.name}</span>
+      <span class="dream-option-cost">${d.goal} coins</span>
+    </div>`).join("");
+}
+function selectFullDream(id,el){
+  document.querySelectorAll(".dream-option-full").forEach(d=>d.classList.remove("selected"));
+  el.classList.add("selected");selectedDreamId=id;
+}
+function confirmDream(){
+  if(state.dreamId!==selectedDreamId){state.dreamId=selectedDreamId;celebrationShown=false;saveState();showToast("Dream updated! ✨");}
+  showScreen("home");
+}
+function checkMission(id,coins,el){
+  if(state.completedMissions.includes(id))return;
+  state.completedMissions.push(id);state.coins+=coins;saveState();
+  el.classList.add("done");el.textContent="✓";el.onclick=null;
+  popCoin(el);showToast("+"+coins+" coins earned! 🪙");
+  const dream=getDream(),pct=calcPct();
+  document.getElementById("home-coins").textContent=state.coins;
+  document.getElementById("progress-pct").textContent=pct+"%";
+  document.getElementById("progress-bar").style.width=pct+"%";
+  document.getElementById("jar-fill").style.height=pct+"%";
+  const rem=Math.max(dream.goal-state.coins,0);
+  document.getElementById("home-dream-sub").textContent=rem===0?"Goal reached! 🎉":state.coins+" / "+dream.goal+" coins — "+rem+" to go!";
+  if(pct>=100&&!celebrationShown){celebrationShown=true;setTimeout(showCelebration,700);}
+}
+function showCelebration(){
+  const dream=getDream();
+  document.getElementById("celebrate-msg").textContent="You saved enough for your "+dream.name+"! Ask a parent to help you get it. 🎁";
+  document.getElementById("celebrate-overlay").classList.add("show");
+}
+function setNewDream(){
+  document.getElementById("celebrate-overlay").classList.remove("show");
+  state.coins=0;celebrationShown=false;saveState();showScreen("dream");
+}
+function popCoin(el){
+  const r=el.getBoundingClientRect();
+  const c=document.createElement("div");
+  c.className="coin-pop";c.textContent="🪙";
+  c.style.left=(r.left+r.width/2-11)+"px";c.style.top=(r.top-10)+"px";
+  document.body.appendChild(c);setTimeout(()=>c.remove(),700);
+}
+function showToast(msg){
+  const t=document.getElementById("dc-toast");
+  t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);
+}
+window.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
